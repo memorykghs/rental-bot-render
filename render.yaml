@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: rental-bot
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn wsgi:application --workers 1 --threads 4 --timeout 120 --bind 0.0.0.0:$PORT
+    envVars:
+      - key: LINE_CHANNEL_ACCESS_TOKEN
+        sync: false          # 在 Render Dashboard 手動填入
+      - key: LINE_CHANNEL_SECRET
+        sync: false
+      - key: OFFICE_STATION
+        value: 士林
+      - key: MAX_TRANSIT_STOPS
+        value: "2"
+      - key: MIN_PRICE
+        value: "12000"
+      - key: MAX_PRICE
+        value: "35000"
+      - key: SCRAPE_INTERVAL_MINUTES
+        value: "30"
+      - key: NOTIFY_TOP_N
+        value: "5"
+      - key: PYTHONUNBUFFERED
+        value: "1"
