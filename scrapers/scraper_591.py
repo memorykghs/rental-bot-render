@@ -1,5 +1,8 @@
 """scrapers/scraper_591.py"""
 import re, time, requests, sys, os
+import urllib3
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from config import MIN_PRICE, MAX_PRICE, SITE_591_SECTIONS, SITE_591_KIND_IDS
 from utils.helpers import parse_ping, extract_features, parse_utilities, get_transit_stops, logger
@@ -10,10 +13,11 @@ HEADERS = {
     "Origin":     "https://rent.591.com.tw",
     "Accept":     "application/json, text/plain, */*",
 }
+SSL = False   # Render 環境缺 CA bundle，統一關閉驗證
 
 def _csrf(session):
     try:
-        r = session.get("https://rent.591.com.tw/", headers=HEADERS, timeout=15)
+        r = session.get("https://rent.591.com.tw/", headers=HEADERS, timeout=15, verify=SSL)
         return r.cookies.get("csrf_token", "")
     except Exception as e:
         logger.warning(f"591 csrf 失敗: {e}"); return ""
@@ -26,7 +30,7 @@ def _fetch(session, region, section, kind, csrf):
                   firstRow=0, totalRows=50)
     headers = {**HEADERS, "X-CSRF-TOKEN": csrf}
     try:
-        r = session.get(url, params=params, headers=headers, timeout=20)
+        r = session.get(url, params=params, headers=headers, timeout=20, verify=SSL)
         d = r.json()
         if d.get("status") != 1: return []
         return d.get("data", {}).get("data", [])
@@ -36,7 +40,7 @@ def _fetch(session, region, section, kind, csrf):
 def _detail(session, post_id):
     try:
         r = session.get(f"https://rent.591.com.tw/home/house/detail/id/{post_id}.json",
-                        headers=HEADERS, timeout=15)
+                        headers=HEADERS, timeout=15, verify=SSL)
         return r.json().get("data", {})
     except: return {}
 
