@@ -1,16 +1,20 @@
 """scrapers/scraper_web.py — 好房網 + 樂屋網"""
 import re, time, requests, sys, os
+import urllib3
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+
 from bs4 import BeautifulSoup
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from config import MIN_PRICE, MAX_PRICE
 from utils.helpers import parse_ping, extract_features, parse_utilities, get_transit_stops, logger
 
-UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36", "Accept-Language": "zh-TW,zh;q=0.9"}
+UA  = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36", "Accept-Language": "zh-TW,zh;q=0.9"}
+SSL = False   # Render 環境缺 CA bundle
 KNOWN = ["士林","劍潭","圓山","芝山","明德","石牌","唭哩岸","北投","奇岩","復興崗","忠義"]
 
 def _soup(url, session):
     try:
-        r = session.get(url, headers=UA, timeout=20)
+        r = session.get(url, headers=UA, timeout=20, verify=SSL)
         r.encoding = "utf-8"
         return BeautifulSoup(r.text, "html.parser")
     except Exception as e:
